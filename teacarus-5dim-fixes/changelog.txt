@@ -1,0 +1,8 @@
+---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-23
+  Features:
+    - Combined the three 5Dim compatibility fixes into a single mod:
+      5dim-fusion-flow-fix 0.1.1, zzz-5dim-menu-sim-fix 1.0.0 and
+      zzz-alien-biomes-water-cane-fix 1.0.0.
+---------------------------------------------------------------------------------------------------
