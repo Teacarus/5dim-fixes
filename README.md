@@ -2,6 +2,14 @@
 
 Source repository for the Factorio 2.1 mod [Teacarus' 5Dim Fixes](https://mods.factorio.com/mod/teacarus-5dim-fixes) by [Teacarus](https://github.com/Teacarus).
 
+A bundle of three compatibility fixes for Factorio 2.1. Each fix only acts when the affected mods are installed:
+
+- **5Dim fusion generator throughput** — rescales `max_fluid_usage` from each generator's nominal output, so every 5Dim tier reaches its rated power instead of capping at 50 MW. Controlled by startup settings.
+- **5Dim main menu simulations** — removes obsolete `map_settings.steering` lines from `5dim_enemies` menu simulations, fixing `LuaMapSettings: unknown path steering`.
+- **Alien Biomes water-cane autoplace** — restores the vanilla `water-cane` autoplace specification stripped by Alien Biomes, fixing the `yeters` planet load error with `5dim_yeters`.
+
+It replaces the earlier standalone mods `5dim-fusion-flow-fix`, `zzz-5dim-menu-sim-fix` and `zzz-alien-biomes-water-cane-fix`.
+
 ## Layout
 
 ```
