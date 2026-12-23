@@ -5,7 +5,7 @@ Source repository for the Factorio 2.1 mod [5Dim Fixes](https://mods.factorio.co
 A bundle of three compatibility fixes for Factorio 2.1. Each fix only acts when the affected mods are installed:
 
 - **5Dim fusion generator throughput** — rescales `max_fluid_usage` from each generator's nominal output, so every 5Dim tier reaches its rated power instead of capping at 50 MW. Controlled by startup settings.
-- **5Dim main menu simulations** — removes obsolete `map_settings.steering` lines from `5dim_enemies` menu simulations, fixing `LuaMapSettings: unknown path steering`.
+- **5Dim main menu simulations** — removes obsolete `map_settings.steering` lines and updates removed `LuaEntity.fluidbox` and furnace inventory APIs in 5Dim menu simulations, fixing the background errors in Factorio 2.1.28.
 - **Alien Biomes water-cane autoplace** — restores the vanilla `water-cane` autoplace specification stripped by Alien Biomes, fixing the `yeters` planet load error with `5dim_yeters`.
 
 It replaces the earlier standalone mods `5dim-fusion-flow-fix`, `zzz-5dim-menu-sim-fix` and `zzz-alien-biomes-water-cane-fix`.

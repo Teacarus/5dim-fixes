@@ -103,9 +103,12 @@ do
 end
 
 -- ===========================================================================
--- 2. 5Dim main-menu simulation steering
+-- 2. 5Dim main-menu simulation compatibility
 -- ===========================================================================
--- Fix for: "Cannot execute command. Error: LuaMapSettings: unknown path steering"
+-- Runtime errors fixed here:
+--   "Cannot execute command. Error: LuaMapSettings: unknown path steering"
+--   "LuaEntity doesn't contain key fluidbox."
+--   "'inventory index': real number expected got nil."
 --
 -- In Factorio 2.1 the MapSettings::steering field was removed; steering data
 -- now lives on each unit prototype (see base/prototypes/entity/enemies.lua,
@@ -120,10 +123,21 @@ end
 -- Assigning to an unknown path throws at runtime, the whole simulation aborts,
 -- and the main menu shows the error instead of the animated background.
 --
+-- Factorio 2.1.28 also removed two more APIs used by the 5Dim simulations:
+--
+--   * LuaEntity.fluidbox no longer exists. Fluid is accessed through
+--     get_fluid/set_fluid with a FluidStorageIndex. The 5Dim defense_line and
+--     perimeter_breach simulations prime flamethrower turrets by reading
+--     entity.fluidbox, which throws before the rest of the scenario runs.
+--   * defines.inventory.furnace_source and furnace_result were replaced by
+--     crafter_input and crafter_output. The dust_progress simulation passes
+--     the old nil values to LuaEntity.get_inventory, which throws.
+--
 -- This block runs in data-final-fixes, after 5dim_core has registered those
--- simulations, and drops the obsolete lines from every menu simulation script.
--- Units then just use their prototype steering values, which is exactly how
--- vanilla 2.1 menu simulations behave.
+-- simulations, and rewrites every menu simulation script. Units then use
+-- their prototype steering values (like vanilla 2.1 menu simulations), the
+-- turret priming uses the new fluid API when the old one is absent, and the
+-- furnace inventory lookup works on both old and new 2.1 builds.
 
 do
     local OBSOLETE = "map_settings.steering"
@@ -154,6 +168,53 @@ do
         return table.concat(kept, "\n"), removed
     end
 
+    -- Replace the removed LuaEntity.fluidbox table with a guarded old-API
+    -- read, falling back to the 2.1.28 set_fluid method. The actual priming
+    -- block is kept intact for older 2.1 builds.
+    local function patch_fluidbox_api(script)
+        if type(script) ~= "string" then
+            return script, 0
+        end
+
+        local count = 0
+        local patched = script:gsub(
+            'elseif entity%.type == "fluid%-turret" and entity%.fluidbox then\n'
+                .. '([ \t]*)entity%.fluidbox%[1%] = '
+                .. '({name = "light%-oil", amount = %d+, temperature = 25})',
+            function(indent, fluid)
+                count = count + 1
+                local inner = indent .. "  "
+                return 'elseif entity.type == "fluid-turret" then\n'
+                    .. indent .. "if pcall(function() return entity.fluidbox end) then\n"
+                    .. inner .. "entity.fluidbox[1] = " .. fluid .. "\n"
+                    .. indent .. "else\n"
+                    .. inner .. "pcall(function() entity:set_fluid(" .. fluid .. ", 1) end)\n"
+                    .. indent .. "end"
+            end)
+
+        return patched, count
+    end
+
+    -- Use the new crafter inventory names when present, keeping the old names
+    -- as a fallback for 2.1 builds before the rename.
+    local function patch_furnace_inventory_api(script)
+        if type(script) ~= "string" then
+            return script, 0
+        end
+
+        local total = 0
+        script, total = script:gsub(
+            "defines%.inventory%.furnace_source",
+            "(defines.inventory.crafter_input or defines.inventory.furnace_source)")
+        local result_count
+        script, result_count = script:gsub(
+            "defines%.inventory%.furnace_result",
+            "(defines.inventory.crafter_output or defines.inventory.furnace_result)")
+        total = total + result_count
+
+        return script, total
+    end
+
     local SCRIPT_FIELDS = { "init", "update", "update_effects" }
 
     local utility_constants = data.raw["utility-constants"]
@@ -162,26 +223,51 @@ do
 
     if simulations then
         local patched, total_removed = 0, 0
+        local total_fluidbox, total_inventory = 0, 0
 
         for name, simulation in pairs(simulations) do
             if type(simulation) == "table" then
                 for _, field in ipairs(SCRIPT_FIELDS) do
-                    local cleaned, removed = strip_obsolete_steering(simulation[field])
-                    if removed > 0 then
-                        simulation[field] = cleaned
-                        total_removed = total_removed + removed
-                        patched = patched + 1
-                        log(string.format(
-                            "5dim-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
-                            tostring(name), field, removed))
+                    local original = simulation[field]
+                    if type(original) == "string" then
+                        local cleaned, steering_removed = strip_obsolete_steering(original)
+                        local fluid_fixed, fluid_count = patch_fluidbox_api(cleaned)
+                        local inventory_fixed, inventory_count = patch_furnace_inventory_api(fluid_fixed)
+
+                        if steering_removed > 0 then
+                            total_removed = total_removed + steering_removed
+                            patched = patched + 1
+                            log(string.format(
+                                "5dim-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
+                                tostring(name), field, steering_removed))
+                        end
+                        if fluid_count > 0 then
+                            total_fluidbox = total_fluidbox + fluid_count
+                            patched = patched + 1
+                            log(string.format(
+                                "5dim-fixes (menu): %s.%s - patched %d obsolete LuaEntity.fluidbox access(es)",
+                                tostring(name), field, fluid_count))
+                        end
+                        if inventory_count > 0 then
+                            total_inventory = total_inventory + inventory_count
+                            patched = patched + 1
+                            log(string.format(
+                                "5dim-fixes (menu): %s.%s - patched %d obsolete furnace inventory reference(s)",
+                                tostring(name), field, inventory_count))
+                        end
+
+                        if steering_removed > 0 or fluid_count > 0 or inventory_count > 0 then
+                            simulation[field] = inventory_fixed
+                        end
                     end
                 end
             end
         end
 
         log(string.format(
-            "5dim-fixes (menu): done - %d script(s) patched, %d line(s) removed",
-            patched, total_removed))
+            "5dim-fixes (menu): done - %d script(s) patched, %d steering line(s) removed, "
+                .. "%d fluidbox access(es) patched, %d furnace inventory reference(s) patched",
+            patched, total_removed, total_fluidbox, total_inventory))
     else
         log("5dim-fixes (menu): no main_menu_simulations found, nothing to do")
     end

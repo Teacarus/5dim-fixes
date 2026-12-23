@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.1
+Date: 2026-12-23
+  Bugfixes:
+    - Patched obsolete LuaEntity.fluidbox access in the 5Dim defense_line and
+      perimeter_breach menu simulations for Factorio 2.1.28.
+    - Patched removed furnace inventory defines in the 5Dim dust_progress menu
+      simulation for Factorio 2.1.28.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-12-23
   Features:
