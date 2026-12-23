@@ -1,7 +1,7 @@
 {
-  "name": "teacarus-5dim-fixes",
+  "name": "5dim-fixes",
   "version": "1.0.0",
-  "title": "Teacarus' 5Dim Fixes",
+  "title": "5Dim Fixes",
   "author": "Teacarus",
   "factorio_version": "2.1",
   "dependencies": [

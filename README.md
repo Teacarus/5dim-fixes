@@ -1,6 +1,6 @@
-# Teacarus' 5Dim Fixes
+# 5Dim Fixes
 
-Source repository for the Factorio 2.1 mod [Teacarus' 5Dim Fixes](https://mods.factorio.com/mod/teacarus-5dim-fixes) by [Teacarus](https://github.com/Teacarus).
+Source repository for the Factorio 2.1 mod [5Dim Fixes](https://mods.factorio.com/mod/5dim-fixes) by [Teacarus](https://github.com/Teacarus).
 
 A bundle of three compatibility fixes for Factorio 2.1. Each fix only acts when the affected mods are installed:
 
@@ -13,7 +13,7 @@ It replaces the earlier standalone mods `5dim-fusion-flow-fix`, `zzz-5dim-menu-s
 ## Layout
 
 ```
-teacarus-5dim-fixes/   # mod source (matches <name>_<version>)
+5dim-fixes/   # mod source (matches <name>_<version>)
 scripts/
   build.ps1            # packs the mod into dist/<name>_<version>.zip
   install.ps1          # copies the built zip to the local Factorio mods folder
@@ -33,7 +33,7 @@ The script reads `name` and `version` from `info.json` and writes `dist/<name>_<
 ## Local testing
 
 ```powershell
-.\scripts\install.ps1 -Mod teacarus-5dim-fixes
+.\scripts\install.ps1 -Mod 5dim-fixes
 ```
 
 The script copies the latest built zip to `%APPDATA%\Factorio\mods` and removes an unpacked folder with the same name if present, so Factorio does not report a duplicate mod. Enable the mod in the game's mod list or in `mod-list.json`.
@@ -48,7 +48,7 @@ Select-String -Path "$env:APPDATA\Factorio\factorio-current.log" -Pattern "Error
 
 ## Releasing
 
-1. Bump `version` in `teacarus-5dim-fixes/info.json` and add an entry to its `changelog.txt`.
+1. Bump `version` in `5dim-fixes/info.json` and add an entry to its `changelog.txt`.
 2. Commit and push `main`.
 3. Push a version tag:
 
@@ -57,4 +57,4 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-The `release` workflow builds the mod and attaches the zip to a GitHub Release for that tag. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/teacarus-5dim-fixes/manage) manually (the portal upload needs an API key).
+The `release` workflow builds the mod and attaches the zip to a GitHub Release for that tag. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage) manually (the portal upload needs an API key).

@@ -1,4 +1,4 @@
--- Teacarus' 5Dim Fixes
+-- 5Dim Fixes
 -- Three independent data-final-fixes bundled into one mod:
 --   1. 5Dim fusion generator throughput
 --   2. 5Dim main-menu simulation steering
@@ -96,7 +96,7 @@ do
         end
 
         if fixed > 0 then
-            log(string.format("teacarus-5dim-fixes (fusion): rescaled %d fusion generator(s): %s",
+            log(string.format("5dim-fixes (fusion): rescaled %d fusion generator(s): %s",
                 fixed, table.concat(names, ", ")))
         end
     end
@@ -172,7 +172,7 @@ do
                         total_removed = total_removed + removed
                         patched = patched + 1
                         log(string.format(
-                            "teacarus-5dim-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
+                            "5dim-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
                             tostring(name), field, removed))
                     end
                 end
@@ -180,10 +180,10 @@ do
         end
 
         log(string.format(
-            "teacarus-5dim-fixes (menu): done - %d script(s) patched, %d line(s) removed",
+            "5dim-fixes (menu): done - %d script(s) patched, %d line(s) removed",
             patched, total_removed))
     else
-        log("teacarus-5dim-fixes (menu): no main_menu_simulations found, nothing to do")
+        log("5dim-fixes (menu): no main_menu_simulations found, nothing to do")
     end
 end
 
@@ -228,6 +228,6 @@ do
             richness_expression = 1
         }
 
-        log("teacarus-5dim-fixes (water-cane): autoplace specification restored")
+        log("5dim-fixes (water-cane): autoplace specification restored")
     end
 end
