@@ -2,6 +2,13 @@
 
 Source repository for the Factorio 2.1 mod [5Dim Fixes](https://mods.factorio.com/mod/5dim-fixes) by [Teacarus](https://github.com/Teacarus).
 
+## Fixes
+
+- **5Dim fusion generators** — rescales `max_fluid_usage` so every tier reaches its nominal output.
+- **5Dim main-menu simulations** — removes obsolete `map_settings.steering` lines and updates removed `LuaEntity.fluidbox` and furnace inventory APIs.
+- **Alien Biomes water-cane** — restores the autoplace specification required by 5Dim Yeters.
+- **5Dim roboports** — restores the recharge threshold on tiers 5–10 so roboports recover after a power outage.
+
 ## Build
 
 ```powershell
@@ -27,6 +34,6 @@ Select-String -Path factorio-current.log -Pattern "Error|Script @__"
 4. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage).
 
 ```powershell
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
