@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.1
+Date: 2026-12-24
+  Changes:
+    - Replaced the Mod Portal thumbnail with artwork showing a Dimensional
+      Engineering roboport, a wrench and charging sparks.
+---------------------------------------------------------------------------------------------------
 Version: 2.0.0
 Date: 2026-12-24
   Changes:
