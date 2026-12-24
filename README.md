@@ -16,7 +16,6 @@ It replaces the earlier standalone mods `5dim-fusion-flow-fix`, `zzz-5dim-menu-s
 5dim-fixes/   # mod source (matches <name>_<version>)
 scripts/
   build.ps1            # packs the mod into dist/<name>_<version>.zip
-  install.ps1          # copies the built zip to the local Factorio mods folder
 dist/                  # build output, not tracked
 ```
 
@@ -30,13 +29,7 @@ The mod directory keeps the regular Factorio mod layout (`info.json`, `data-fina
 
 The script reads `name` and `version` from `info.json` and writes `dist/<name>_<version>.zip` with the `<name>_<version>/` folder at the archive root, as Factorio expects.
 
-## Local testing
-
-```powershell
-.\scripts\install.ps1 -Mod 5dim-fixes
-```
-
-The script copies the latest built zip to `%APPDATA%\Factorio\mods` and removes an unpacked folder with the same name if present, so Factorio does not report a duplicate mod. Enable the mod in the game's mod list or in `mod-list.json`.
+## Testing
 
 Headless data-stage check (uses the full local mod set):
 
