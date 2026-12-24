@@ -1,4 +1,4 @@
--- Dimensional Engineering Fixes (mod id: 5dim-fixes)
+-- Dimensional Engineering Fixes
 -- Three independent data-final-fixes bundled into one mod:
 --   1. Dimensional Engineering main-menu simulation API compatibility
 --   2. Alien Biomes water-cane autoplace
@@ -145,21 +145,21 @@ do
                             total_removed = total_removed + steering_removed
                             patched = patched + 1
                             log(string.format(
-                                "5dim-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
+                                "dimensional-engineering-fixes (menu): %s.%s - removed %d obsolete map_settings.steering line(s)",
                                 tostring(name), field, steering_removed))
                         end
                         if fluid_count > 0 then
                             total_fluidbox = total_fluidbox + fluid_count
                             patched = patched + 1
                             log(string.format(
-                                "5dim-fixes (menu): %s.%s - patched %d obsolete LuaEntity.fluidbox access(es)",
+                                "dimensional-engineering-fixes (menu): %s.%s - patched %d obsolete LuaEntity.fluidbox access(es)",
                                 tostring(name), field, fluid_count))
                         end
                         if inventory_count > 0 then
                             total_inventory = total_inventory + inventory_count
                             patched = patched + 1
                             log(string.format(
-                                "5dim-fixes (menu): %s.%s - patched %d obsolete furnace inventory reference(s)",
+                                "dimensional-engineering-fixes (menu): %s.%s - patched %d obsolete furnace inventory reference(s)",
                                 tostring(name), field, inventory_count))
                         end
 
@@ -172,11 +172,11 @@ do
         end
 
         log(string.format(
-            "5dim-fixes (menu): done - %d script(s) patched, %d steering line(s) removed, "
+            "dimensional-engineering-fixes (menu): done - %d script(s) patched, %d steering line(s) removed, "
                 .. "%d fluidbox access(es) patched, %d furnace inventory reference(s) patched",
             patched, total_removed, total_fluidbox, total_inventory))
     else
-        log("5dim-fixes (menu): no main_menu_simulations found, nothing to do")
+        log("dimensional-engineering-fixes (menu): no main_menu_simulations found, nothing to do")
     end
 end
 
@@ -225,7 +225,7 @@ do
             richness_expression = 1
         }
 
-        log("5dim-fixes (water-cane): autoplace specification restored")
+        log("dimensional-engineering-fixes (water-cane): autoplace specification restored")
     end
 
     local yeters = data.raw.planet and data.raw.planet["yeters"]
@@ -236,7 +236,7 @@ do
 
     if water_cane and water_cane.autoplace and settings and settings["water-cane"] == nil then
         settings["water-cane"] = {}
-        log("5dim-fixes (water-cane): Yeters autoplace setting restored")
+        log("dimensional-engineering-fixes (water-cane): Yeters autoplace setting restored")
     end
 end
 
@@ -301,9 +301,9 @@ do
 
     if fixed > 0 then
         log(string.format(
-            "5dim-fixes (roboport): restored recharge threshold on %d roboport(s): %s",
+            "dimensional-engineering-fixes (roboport): restored recharge threshold on %d roboport(s): %s",
             fixed, table.concat(names, ", ")))
     else
-        log("5dim-fixes (roboport): no broken recharge thresholds found")
+        log("dimensional-engineering-fixes (roboport): no broken recharge thresholds found")
     end
 end

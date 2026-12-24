@@ -1,6 +1,6 @@
 # Dimensional Engineering Fixes
 
-Source repository for the Factorio 2.1 mod [Dimensional Engineering Fixes](https://mods.factorio.com/mod/5dim-fixes) by [Teacarus](https://github.com/Teacarus). The technical mod ID stays `5dim-fixes` so existing installs and the Mod Portal page keep updating.
+Source repository for the Factorio 2.1 mod [Dimensional Engineering Fixes](https://mods.factorio.com/mod/5dim-fixes) by [Teacarus](https://github.com/Teacarus). The Mod Portal keeps the original technical mod ID so existing installs and the mod page keep updating.
 
 The mod supports Dimensional Engineering (formerly 5Dim) and its legacy 5Dim mods.
 
@@ -35,6 +35,6 @@ Select-String -Path factorio-current.log -Pattern "Error|Script @__"
 4. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage).
 
 ```powershell
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.1.1
+git push origin v1.1.1
 ```

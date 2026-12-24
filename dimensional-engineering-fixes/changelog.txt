@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.1
+Date: 2026-12-24
+  Changes:
+    - Renamed the localization files and data-stage log prefixes from the old
+      5dim-fixes id to Dimensional Engineering Fixes. The internal mod id
+      remains 5dim-fixes so existing installs and the Mod Portal page keep
+      updating.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.0
 Date: 2026-12-24
   Changes:
