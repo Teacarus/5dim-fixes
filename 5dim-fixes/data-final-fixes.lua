@@ -1,110 +1,15 @@
--- 5Dim Fixes
--- Four independent data-final-fixes bundled into one mod:
---   1. 5Dim fusion generator throughput
---   2. 5Dim main-menu simulation steering
---   3. Alien Biomes water-cane autoplace
---   4. 5Dim roboport recharge threshold
--- The mod declares optional dependencies on 5dim_core, 5dim_space_age,
--- 5dim_enemies, 5dim_yeters, 5dim_logistic and alien-biomes, so its
--- data-final-fixes runs after those mods whenever they are installed.
+-- Dimensional Engineering Fixes (mod id: 5dim-fixes)
+-- Three independent data-final-fixes bundled into one mod:
+--   1. Dimensional Engineering main-menu simulation API compatibility
+--   2. Alien Biomes water-cane autoplace
+--   3. Dimensional Engineering roboport recharge threshold
+-- The mod declares optional dependencies on Dimensional Engineering Core,
+-- Logistics, Enemies, Resources and Yeters, plus their legacy 5Dim
+-- counterparts and alien-biomes, so its data-final-fixes runs after those
+-- mods whenever they are installed.
 
 -- ===========================================================================
--- 1. 5Dim fusion generator throughput
--- ===========================================================================
--- 5Dim's fusion generators scale their nominal output with tier:
---
---     entity.energy_source.output_flow_limit = power .. "MW"
---
--- but leave max_fluid_usage at the vanilla 2/s. Plasma power is
---
---     watts = (units/second) * heat_capacity * temperature
---
--- and vanilla is exactly 50 MW at 2/s and 1,000,000 C:
---     2 * 25 * 1e6 = 50e6
---
--- so every 5Dim tier is stuck at the vanilla 50 MW no matter what the tooltip
--- says. A tier 10 generator needs 76.9/s to reach its 1922 MW, not 2/s.
---
--- Fix: restore the vanilla power/plasma ratio on every fusion generator by
--- deriving max_fluid_usage from output_flow_limit and the plasma's heat
--- capacity. Quality scales output_flow_limit and max_fluid_usage by the same
--- factor, so the ratio stays correct for every tier and quality, and the
--- vanilla 50 MW generator is a no-op because it already satisfies the relation.
-
-do
-    local enabled = settings.startup["5dim-fusion-flow-fix-enabled"].value
-    local multiplier = settings.startup["5dim-fusion-flow-fix-multiplier"].value
-
-    local function parse_power(value)
-        if type(value) == "number" then
-            return value
-        end
-        if type(value) ~= "string" then
-            return nil
-        end
-
-        local amount, unit = value:match("^%s*([%d%.eE%+%-]+)%s*([kKmMgGtT]?)")
-        local number = tonumber(amount)
-        if not number then
-            return nil
-        end
-
-        local scale = ({ k = 1e3, m = 1e6, g = 1e9, t = 1e12 })[(unit or ""):lower()] or 1
-        return number * scale
-    end
-
-    local function get_thermal_params(fluid_box)
-        local name = fluid_box and fluid_box.filter
-        local fluid = name and data.raw.fluid and data.raw.fluid[name]
-        if not fluid then
-            return nil
-        end
-
-        local heat_capacity = parse_power(fluid.heat_capacity)
-        local temperature = fluid.default_temperature
-
-        if not heat_capacity or heat_capacity <= 0 then
-            return nil
-        end
-        if not temperature or temperature <= 0 then
-            return nil
-        end
-
-        return heat_capacity, temperature
-    end
-
-    if enabled then
-        local fixed, names = 0, {}
-
-        for name, generator in pairs(data.raw["fusion-generator"] or {}) do
-            local energy_source = generator.energy_source
-            local nominal_watts = energy_source and parse_power(energy_source.output_flow_limit)
-            local heat_capacity, temperature = get_thermal_params(generator.input_fluid_box)
-
-            if nominal_watts and nominal_watts > 0 and heat_capacity then
-                -- units per second needed to reach the nominal output at the fluid's base temperature
-                local units_per_second = nominal_watts / (heat_capacity * temperature)
-
-                -- max_fluid_usage is measured per tick
-                local new_usage = units_per_second / 60 * multiplier
-
-                if new_usage ~= generator.max_fluid_usage then
-                    generator.max_fluid_usage = new_usage
-                    fixed = fixed + 1
-                    names[#names + 1] = string.format("%s=%.4f/s", name, units_per_second * multiplier)
-                end
-            end
-        end
-
-        if fixed > 0 then
-            log(string.format("5dim-fixes (fusion): rescaled %d fusion generator(s): %s",
-                fixed, table.concat(names, ", ")))
-        end
-    end
-end
-
--- ===========================================================================
--- 2. 5Dim main-menu simulation compatibility
+-- 1. Dimensional Engineering main-menu simulation compatibility
 -- ===========================================================================
 -- Runtime errors fixed here:
 --   "Cannot execute command. Error: LuaMapSettings: unknown path steering"
@@ -115,8 +20,8 @@ end
 -- now lives on each unit prototype (see base/prototypes/entity/enemies.lua,
 -- where units define `steering = { move = ..., stay = ... }`).
 --
--- 5dim_enemies still builds extra main-menu simulations whose `init` script
--- contains these two obsolete lines:
+-- Dimensional Engineering Enemies (formerly 5dim_enemies) still builds extra
+-- main-menu simulations whose `init` script contains these two obsolete lines:
 --
 --     game.map_settings.steering.moving.force_unit_fuzzy_goto_behavior = true
 --     game.map_settings.steering.moving.radius = 2
@@ -134,8 +39,9 @@ end
 --     crafter_input and crafter_output. The dust_progress simulation passes
 --     the old nil values to LuaEntity.get_inventory, which throws.
 --
--- This block runs in data-final-fixes, after 5dim_core has registered those
--- simulations, and rewrites every menu simulation script. Units then use
+-- This block runs in data-final-fixes, after Dimensional Engineering Core (or
+-- 5dim_core) has registered those simulations, and rewrites every menu
+-- simulation script. Units then use
 -- their prototype steering values (like vanilla 2.1 menu simulations), the
 -- turret priming uses the new fluid API when the old one is absent, and the
 -- furnace inventory lookup works on both old and new 2.1 builds.
@@ -275,7 +181,7 @@ do
 end
 
 -- ===========================================================================
--- 3. Alien Biomes water-cane autoplace
+-- 2. Alien Biomes water-cane autoplace
 -- ===========================================================================
 -- Fix for: "Error while running setup for space-location prototype "yeters"
 --           (planet): water-cane (entity) does not have an autoplace
@@ -288,17 +194,21 @@ end
 -- stingfrond, boompuff and sunnycomb -- but not "water-cane", so this vanilla
 -- Space Age tree loses its autoplace and silently stops generating on Gleba.
 --
--- 5Dim Yeters builds the map generation settings of planet "yeters" from the
--- Gleba name lists (5dim_yeters/prototypes/yeters-map-gen.lua,
--- glebaCollectableTreeNames), which do include water-cane, and marks that
--- autoplace group with treat_missing_as_default = false. A name listed there
--- without a specification is therefore a hard data-stage error, and the whole
--- mod set fails to load.
+-- Dimensional Engineering Yeters (formerly 5dim_yeters) builds the map
+-- generation settings of planet "yeters" from the Gleba name lists
+-- (prototypes/yeters-map-gen.lua, glebaCollectableTreeNames), which do
+-- include water-cane, and marks that autoplace group with
+-- treat_missing_as_default = false. 5Dim Yeters then failed to load when the
+-- name lost its specification; Dimensional Engineering Yeters 2.1.2 instead
+-- drops missing entries in its data-final-fixes. Depending on load order that
+-- either removes the Yeters setting before this block runs or keeps it after
+-- the autoplace is restored.
 --
--- This block runs in data-final-fixes, i.e. after Alien Biomes has done its
--- stripping, and puts the vanilla specification back. The values below are
--- copied verbatim from data/space-age/prototypes/entity/plants.lua, so Gleba
--- generation is restored exactly as Wube shipped it.
+-- This block puts the vanilla specification back. The values below are copied
+-- verbatim from data/space-age/prototypes/entity/plants.lua, so Gleba
+-- generation is restored exactly as Wube shipped it. It also makes sure the
+-- water-cane entity setting exists on Yeters, so generation does not depend
+-- on whether this block runs before or after the Yeters data-final-fixes.
 --
 -- It only acts when the specification is actually missing, so it stays
 -- harmless if Alien Biomes fixes the whitelist later, and if either mod is not
@@ -317,13 +227,25 @@ do
 
         log("5dim-fixes (water-cane): autoplace specification restored")
     end
+
+    local yeters = data.raw.planet and data.raw.planet["yeters"]
+    local map_gen_settings = yeters and yeters.map_gen_settings
+    local autoplace_settings = map_gen_settings and map_gen_settings.autoplace_settings
+    local entity_settings = autoplace_settings and autoplace_settings.entity
+    local settings = entity_settings and entity_settings.settings
+
+    if water_cane and water_cane.autoplace and settings and settings["water-cane"] == nil then
+        settings["water-cane"] = {}
+        log("5dim-fixes (water-cane): Yeters autoplace setting restored")
+    end
 end
 
 -- ===========================================================================
--- 4. 5Dim roboport recharge threshold
+-- 3. Dimensional Engineering roboport recharge threshold
 -- ===========================================================================
--- 5dim_core/lib/logistic/generation-roboport.lua clamps recharge_minimum
--- against energy_usage:
+-- Dimensional Engineering Core
+-- (lib/logistic/generation-roboport.lua, formerly 5dim_core) clamps
+-- recharge_minimum against energy_usage:
 --
 --     if rechargeMinimum < inputs.energyUsage then
 --         rechargeMinimum = inputs.energyUsage
@@ -337,7 +259,8 @@ end
 -- never reach the threshold and stays stuck in that status forever.
 --
 -- Restore the intended 40% recharge threshold (40 MJ of the vanilla 100 MJ
--- buffer) on every 5Dim roboport whose threshold is at or above its buffer.
+-- buffer) on every Dimensional Engineering (and legacy 5Dim) roboport whose
+-- threshold is at or above its buffer.
 
 do
     local function parse_energy_joules(value)
@@ -361,7 +284,7 @@ do
     local fixed, names = 0, {}
 
     for name, roboport in pairs(data.raw.roboport or {}) do
-        if name:match("^5d%-roboport%-") then
+        if name:match("^dimensional%-engineering%-roboport%-") or name:match("^5d%-roboport%-") then
             local energy_source = roboport.energy_source
             local buffer = parse_energy_joules(energy_source and energy_source.buffer_capacity)
             local threshold = parse_energy_joules(roboport.recharge_minimum)

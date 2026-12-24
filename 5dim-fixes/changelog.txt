@@ -1,4 +1,25 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.0
+Date: 2026-12-24
+  Changes:
+    - Renamed the mod to Dimensional Engineering Fixes. The technical mod id
+      stays 5dim-fixes so existing installs and the Mod Portal page keep
+      updating.
+    - Adapted the fixes to the Dimensional Engineering mod ids, prototype names
+      and load order. Legacy 5Dim mods are still supported.
+    - Removed the fusion generator fix. Dimensional Engineering Core 2.1.8
+      already scales max_fluid_usage with the generator output.
+  Bugfixes:
+    - Restored the recharge threshold on 31 Dimensional Engineering roboports:
+      tiers 5-10 of the regular, charging, logistic and construction lines,
+      and tiers 4-10 of the compact line. Existing roboports recover after the
+      save is reloaded.
+    - Main-menu simulation patching now works with the Dimensional Engineering
+      menu simulations registered by Core 2.1.10.
+    - Water-cane autoplace and its Yeters map generation setting are both
+      restored, independent of the load order with Dimensional Engineering
+      Yeters 2.1.2.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.2
 Date: 2026-12-24
   Bugfixes:
