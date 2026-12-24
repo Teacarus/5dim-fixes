@@ -29,7 +29,7 @@ Select-String -Path factorio-current.log -Pattern "Error|Script @__"
 
 ## Release
 
-1. Bump `version` in `5dim-fixes/info.json` and add an entry to `5dim-fixes/changelog.txt`.
+1. Bump `version` in `dimensional-engineering-fixes/info.json` and add an entry to `dimensional-engineering-fixes/changelog.txt`.
 2. Commit and push `main`.
 3. Push a version tag. The `release` workflow builds the mod and attaches the zip to a GitHub Release.
 4. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage).
