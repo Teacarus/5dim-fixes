@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.0
+Date: 2026-12-24
+  Changes:
+    - Published under the new mod id dimensional-engineering-fixes and its own
+      Mod Portal page. This replaces the old 5dim-fixes package; disable or
+      remove the old package when installing this one. The fixes are the same
+      as in 1.1.1.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.1
 Date: 2026-12-24
   Changes:
