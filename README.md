@@ -2,52 +2,31 @@
 
 Source repository for the Factorio 2.1 mod [5Dim Fixes](https://mods.factorio.com/mod/5dim-fixes) by [Teacarus](https://github.com/Teacarus).
 
-A bundle of three compatibility fixes for Factorio 2.1. Each fix only acts when the affected mods are installed:
-
-- **5Dim fusion generator throughput** — rescales `max_fluid_usage` from each generator's nominal output, so every 5Dim tier reaches its rated power instead of capping at 50 MW. Controlled by startup settings.
-- **5Dim main menu simulations** — removes obsolete `map_settings.steering` lines and updates removed `LuaEntity.fluidbox` and furnace inventory APIs in 5Dim menu simulations, fixing the background errors in Factorio 2.1.28.
-- **Alien Biomes water-cane autoplace** — restores the vanilla `water-cane` autoplace specification stripped by Alien Biomes, fixing the `yeters` planet load error with `5dim_yeters`.
-
-It replaces the earlier standalone mods `5dim-fusion-flow-fix`, `zzz-5dim-menu-sim-fix` and `zzz-alien-biomes-water-cane-fix`.
-
-## Layout
-
-```
-5dim-fixes/   # mod source (matches <name>_<version>)
-scripts/
-  build.ps1            # packs the mod into dist/<name>_<version>.zip
-dist/                  # build output, not tracked
-```
-
-The mod directory keeps the regular Factorio mod layout (`info.json`, `data-final-fixes.lua`, `settings.lua`, `locale/`, `changelog.txt`, `thumbnail.png`).
-
 ## Build
 
 ```powershell
 .\scripts\build.ps1
 ```
 
-The script reads `name` and `version` from `info.json` and writes `dist/<name>_<version>.zip` with the `<name>_<version>/` folder at the archive root, as Factorio expects.
+The script reads `name` and `version` from `info.json` and writes `dist/<name>_<version>.zip` with the `<name>_<version>/` folder at the archive root.
 
 ## Testing
 
-Headless data-stage check (uses the full local mod set):
+Run a headless data-stage check with your Factorio executable and mod directory:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe" `
-  --mod-directory "$env:APPDATA\Factorio\mods" --dump-data --disable-audio
-Select-String -Path "$env:APPDATA\Factorio\factorio-current.log" -Pattern "Error|Script @__"
+factorio.exe --mod-directory <mods> --dump-data --disable-audio
+Select-String -Path factorio-current.log -Pattern "Error|Script @__"
 ```
 
-## Releasing
+## Release
 
-1. Bump `version` in `5dim-fixes/info.json` and add an entry to its `changelog.txt`.
+1. Bump `version` in `5dim-fixes/info.json` and add an entry to `5dim-fixes/changelog.txt`.
 2. Commit and push `main`.
-3. Push a version tag:
+3. Push a version tag. The `release` workflow builds the mod and attaches the zip to a GitHub Release.
+4. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage).
 
 ```powershell
 git tag v1.0.1
 git push origin v1.0.1
 ```
-
-The `release` workflow builds the mod and attaches the zip to a GitHub Release for that tag. Upload the zip to the [Factorio Mod Portal](https://mods.factorio.com/mod/5dim-fixes/manage) manually (the portal upload needs an API key).
