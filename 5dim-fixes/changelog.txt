@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.2
+Date: 2026-12-24
+  Bugfixes:
+    - Restored the roboport recharge threshold for 5Dim tiers 5-10. The
+      recharge_minimum value could exceed the roboport's buffer capacity,
+      leaving it stuck in "Recharging after power outage" after the first
+      power shortage.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-12-23
   Bugfixes:

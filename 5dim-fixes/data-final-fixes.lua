@@ -1,11 +1,12 @@
 -- 5Dim Fixes
--- Three independent data-final-fixes bundled into one mod:
+-- Four independent data-final-fixes bundled into one mod:
 --   1. 5Dim fusion generator throughput
 --   2. 5Dim main-menu simulation steering
 --   3. Alien Biomes water-cane autoplace
+--   4. 5Dim roboport recharge threshold
 -- The mod declares optional dependencies on 5dim_core, 5dim_space_age,
--- 5dim_enemies, 5dim_yeters and alien-biomes, so its data-final-fixes runs
--- after those mods whenever they are installed.
+-- 5dim_enemies, 5dim_yeters, 5dim_logistic and alien-biomes, so its
+-- data-final-fixes runs after those mods whenever they are installed.
 
 -- ===========================================================================
 -- 1. 5Dim fusion generator throughput
@@ -315,5 +316,71 @@ do
         }
 
         log("5dim-fixes (water-cane): autoplace specification restored")
+    end
+end
+
+-- ===========================================================================
+-- 4. 5Dim roboport recharge threshold
+-- ===========================================================================
+-- 5dim_core/lib/logistic/generation-roboport.lua clamps recharge_minimum
+-- against energy_usage:
+--
+--     if rechargeMinimum < inputs.energyUsage then
+--         rechargeMinimum = inputs.energyUsage
+--     end
+--
+-- but rechargeMinimum is energy (MJ) while inputs.energyUsage is power (MW).
+-- From tier 5 upward energy_usage outgrows the work-scaled threshold and is
+-- copied into recharge_minimum as if it were MJ. The result can exceed the
+-- roboport's whole buffer capacity (tier 10: 7697 MJ threshold vs 4108 MJ
+-- buffer), so a roboport that enters "recharging after power outage" can
+-- never reach the threshold and stays stuck in that status forever.
+--
+-- Restore the intended 40% recharge threshold (40 MJ of the vanilla 100 MJ
+-- buffer) on every 5Dim roboport whose threshold is at or above its buffer.
+
+do
+    local function parse_energy_joules(value)
+        if type(value) == "number" then
+            return value
+        end
+        if type(value) ~= "string" then
+            return nil
+        end
+
+        local amount, unit = value:match("^%s*([%d%.eE%+%-]+)%s*([kKmMgGtTpP]?)")
+        local number = tonumber(amount)
+        if not number then
+            return nil
+        end
+
+        local scale = ({ k = 1e3, m = 1e6, g = 1e9, t = 1e12, p = 1e15 })[(unit or ""):lower()] or 1
+        return number * scale
+    end
+
+    local fixed, names = 0, {}
+
+    for name, roboport in pairs(data.raw.roboport or {}) do
+        if name:match("^5d%-roboport%-") then
+            local energy_source = roboport.energy_source
+            local buffer = parse_energy_joules(energy_source and energy_source.buffer_capacity)
+            local threshold = parse_energy_joules(roboport.recharge_minimum)
+
+            if buffer and buffer > 0 and (not threshold or threshold >= buffer) then
+                local target = buffer * 0.4
+                roboport.recharge_minimum = string.format("%.3fMJ", target / 1e6)
+                fixed = fixed + 1
+                names[#names + 1] = string.format(
+                    "%s=%.0f/%.0fMJ", name, target / 1e6, buffer / 1e6)
+            end
+        end
+    end
+
+    if fixed > 0 then
+        log(string.format(
+            "5dim-fixes (roboport): restored recharge threshold on %d roboport(s): %s",
+            fixed, table.concat(names, ", ")))
+    else
+        log("5dim-fixes (roboport): no broken recharge thresholds found")
     end
 end
